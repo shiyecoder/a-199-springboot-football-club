@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.football.mapper.SysLogMapper">
+    <select id="findList" resultType="com.football.entity.SysLog">
+        SELECT * FROM sys_log
+        <where>
+            <if test="username != null and username != ''">AND username LIKE CONCAT('%', #{username}, '%')</if>
+            <if test="operation != null and operation != ''">AND operation LIKE CONCAT('%', #{operation}, '%')</if>
+        </where>
+        ORDER BY create_time DESC
+    </select>
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sys_log (user_id, username, operation, method, params, ip)
+        VALUES (#{userId}, #{username}, #{operation}, #{method}, #{params}, #{ip})
+    </insert>
+    <delete id="deleteByIds">
+        DELETE FROM sys_log WHERE id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">#{id}</foreach>
+    </delete>
+</mapper>

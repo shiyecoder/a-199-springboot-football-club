@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.football.mapper.TrainingRegistrationMapper">
+    <select id="findList" resultType="com.football.entity.TrainingRegistration">
+        SELECT tr.*, tp.title as training_title, tp.training_date as training_date, u.real_name as user_name
+        FROM training_registration tr
+        LEFT JOIN training_plan tp ON tr.training_id = tp.id
+        LEFT JOIN sys_user u ON tr.user_id = u.id
+        <where>
+            <if test="trainingId != null">AND tr.training_id = #{trainingId}</if>
+            <if test="userId != null">AND tr.user_id = #{userId}</if>
+        </where>
+        ORDER BY tr.create_time DESC
+    </select>
+    <select id="findById" resultType="com.football.entity.TrainingRegistration">
+        SELECT * FROM training_registration WHERE id = #{id}
+    </select>
+    <select id="findByTrainingAndUser" resultType="com.football.entity.TrainingRegistration">
+        SELECT * FROM training_registration WHERE training_id = #{trainingId} AND user_id = #{userId}
+    </select>
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO training_registration (training_id, user_id, status) VALUES (#{trainingId}, #{userId}, #{status})
+    </insert>
+    <update id="updateStatus">UPDATE training_registration SET status = #{status} WHERE id = #{id}</update>
+    <delete id="deleteById">DELETE FROM training_registration WHERE id = #{id}</delete>
+</mapper>

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.football.mapper.GoodsMapper">
+    <select id="findList" resultType="com.football.entity.Goods">
+        SELECT g.*, gc.name as category_name FROM goods g LEFT JOIN goods_category gc ON g.category_id = gc.id
+        <where>
+            <if test="name != null and name != ''">AND g.name LIKE CONCAT('%', #{name}, '%')</if>
+            <if test="categoryId != null">AND g.category_id = #{categoryId}</if>
+            <if test="status != null">AND g.status = #{status}</if>
+        </where>
+        ORDER BY g.create_time DESC
+    </select>
+    <select id="findById" resultType="com.football.entity.Goods">
+        SELECT g.*, gc.name as category_name FROM goods g LEFT JOIN goods_category gc ON g.category_id = gc.id WHERE g.id = #{id}
+    </select>
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO goods (name, category_id, price, member_price, stock, sales, image, description, status)
+        VALUES (#{name}, #{categoryId}, #{price}, #{memberPrice}, #{stock}, COALESCE(#{sales}, 0), #{image}, #{description}, #{status})
+    </insert>
+    <update id="update">
+        UPDATE goods
+        <set>
+            <if test="name != null">name = #{name},</if>
+            <if test="categoryId != null">category_id = #{categoryId},</if>
+            <if test="price != null">price = #{price},</if>
+            <if test="memberPrice != null">member_price = #{memberPrice},</if>
+            <if test="stock != null">stock = #{stock},</if>
+            <if test="image != null">image = #{image},</if>
+            <if test="description != null">description = #{description},</if>
+            <if test="status != null">status = #{status},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+    <delete id="deleteById">DELETE FROM goods WHERE id = #{id}</delete>
+    <update id="updateStock">UPDATE goods SET stock = stock + #{delta} WHERE id = #{id}</update>
+    <update id="updateSales">UPDATE goods SET sales = sales + #{delta} WHERE id = #{id}</update>
+    <select id="countTotal" resultType="int">SELECT COUNT(*) FROM goods WHERE status = 1</select>
+    <select id="salesTop10" resultType="java.util.Map">SELECT name, sales as value FROM goods ORDER BY sales DESC LIMIT 10</select>
+</mapper>

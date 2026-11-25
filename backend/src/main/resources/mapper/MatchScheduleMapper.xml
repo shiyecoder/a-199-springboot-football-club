@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.football.mapper.MatchScheduleMapper">
+    <select id="findList" resultType="com.football.entity.MatchSchedule">
+        SELECT m.*, c.name as coach_name FROM match_schedule m LEFT JOIN coach c ON m.coach_id = c.id
+        <where>
+            <if test="title != null and title != ''">AND m.title LIKE CONCAT('%', #{title}, '%')</if>
+            <if test="matchType != null and matchType != ''">AND m.match_type = #{matchType}</if>
+            <if test="coachId != null">AND m.coach_id = #{coachId}</if>
+            <if test="status != null">AND m.status = #{status}</if>
+        </where>
+        ORDER BY m.match_date DESC, m.start_time DESC
+    </select>
+    <select id="findById" resultType="com.football.entity.MatchSchedule">
+        SELECT m.*, c.name as coach_name FROM match_schedule m LEFT JOIN coach c ON m.coach_id = c.id WHERE m.id = #{id}
+    </select>
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO match_schedule (title, match_date, start_time, end_time, location, home_team, away_team, home_score, away_score, match_type, season, round, coach_id, description, status)
+        VALUES (#{title}, #{matchDate}, #{startTime}, #{endTime}, #{location}, #{homeTeam}, #{awayTeam}, #{homeScore}, #{awayScore}, #{matchType}, #{season}, #{round}, #{coachId}, #{description}, #{status})
+    </insert>
+    <update id="update">
+        UPDATE match_schedule
+        <set>
+            <if test="title != null">title = #{title},</if>
+            <if test="matchDate != null">match_date = #{matchDate},</if>
+            <if test="startTime != null">start_time = #{startTime},</if>
+            <if test="endTime != null">end_time = #{endTime},</if>
+            <if test="location != null">location = #{location},</if>
+            <if test="homeTeam != null">home_team = #{homeTeam},</if>
+            <if test="awayTeam != null">away_team = #{awayTeam},</if>
+            home_score = #{homeScore},
+            away_score = #{awayScore},
+            <if test="matchType != null">match_type = #{matchType},</if>
+            <if test="season != null">season = #{season},</if>
+            round = #{round},
+            <if test="coachId != null">coach_id = #{coachId},</if>
+            <if test="description != null">description = #{description},</if>
+            <if test="status != null">status = #{status},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+    <delete id="deleteById">DELETE FROM match_schedule WHERE id = #{id}</delete>
+    <select id="countTotal" resultType="int">SELECT COUNT(*) FROM match_schedule</select>
+    <select id="countByType" resultType="java.util.Map">SELECT match_type as name, COUNT(*) as value FROM match_schedule GROUP BY match_type</select>
+    <select id="countByMonth" resultType="java.util.Map">
+        SELECT DATE_FORMAT(match_date, '%Y-%m') as month, COUNT(*) as count FROM match_schedule WHERE match_date >= DATE_SUB(NOW(), INTERVAL 6 MONTH) GROUP BY DATE_FORMAT(match_date, '%Y-%m') ORDER BY month
+    </select>
+</mapper>

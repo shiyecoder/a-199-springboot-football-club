@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.football.mapper.TrainingPlanMapper">
+    <select id="findList" resultType="com.football.entity.TrainingPlan">
+        SELECT t.*, c.name as coach_name FROM training_plan t LEFT JOIN coach c ON t.coach_id = c.id
+        <where>
+            <if test="title != null and title != ''">AND t.title LIKE CONCAT('%', #{title}, '%')</if>
+            <if test="coachId != null">AND t.coach_id = #{coachId}</if>
+            <if test="status != null">AND t.status = #{status}</if>
+        </where>
+        ORDER BY t.training_date DESC
+    </select>
+    <select id="findById" resultType="com.football.entity.TrainingPlan">
+        SELECT t.*, c.name as coach_name FROM training_plan t LEFT JOIN coach c ON t.coach_id = c.id WHERE t.id = #{id}
+    </select>
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO training_plan (title, coach_id, training_date, start_time, end_time, location, type, content, status, max_players, current_players)
+        VALUES (#{title}, #{coachId}, #{trainingDate}, #{startTime}, #{endTime}, #{location}, #{type}, #{content}, #{status}, #{maxPlayers}, #{currentPlayers})
+    </insert>
+    <update id="update">
+        UPDATE training_plan
+        <set>
+            <if test="title != null">title = #{title},</if>
+            <if test="coachId != null">coach_id = #{coachId},</if>
+            <if test="trainingDate != null">training_date = #{trainingDate},</if>
+            <if test="startTime != null">start_time = #{startTime},</if>
+            <if test="endTime != null">end_time = #{endTime},</if>
+            <if test="location != null">location = #{location},</if>
+            <if test="type != null">type = #{type},</if>
+            <if test="content != null">content = #{content},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="maxPlayers != null">max_players = #{maxPlayers},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+    <delete id="deleteById">DELETE FROM training_plan WHERE id = #{id}</delete>
+    <update id="updateCurrentPlayers">UPDATE training_plan SET current_players = current_players + #{delta} WHERE id = #{id}</update>
+    <select id="countTotal" resultType="int">SELECT COUNT(*) FROM training_plan</select>
+    <select id="countByType" resultType="java.util.Map">SELECT type as name, COUNT(*) as value FROM training_plan GROUP BY type</select>
+    <select id="countByMonth" resultType="java.util.Map">
+        SELECT DATE_FORMAT(training_date, '%Y-%m') as month, COUNT(*) as count FROM training_plan WHERE training_date >= DATE_SUB(NOW(), INTERVAL 6 MONTH) GROUP BY DATE_FORMAT(training_date, '%Y-%m') ORDER BY month
+    </select>
+</mapper>

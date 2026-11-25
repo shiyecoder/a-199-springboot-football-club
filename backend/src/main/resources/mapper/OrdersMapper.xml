@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.football.mapper.OrdersMapper">
+    <select id="findList" resultType="com.football.entity.Orders">
+        SELECT o.*, u.real_name as user_name FROM orders o LEFT JOIN sys_user u ON o.user_id = u.id
+        <where>
+            <if test="orderNo != null and orderNo != ''">AND o.order_no LIKE CONCAT('%', #{orderNo}, '%')</if>
+            <if test="userId != null">AND o.user_id = #{userId}</if>
+            <if test="status != null">AND o.status = #{status}</if>
+        </where>
+        ORDER BY o.create_time DESC
+    </select>
+    <select id="findById" resultType="com.football.entity.Orders">
+        SELECT o.*, u.real_name as user_name FROM orders o LEFT JOIN sys_user u ON o.user_id = u.id WHERE o.id = #{id}
+    </select>
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO orders (order_no, user_id, total_amount, status, address, phone, receiver, remark, pay_time, pay_method)
+        VALUES (#{orderNo}, #{userId}, #{totalAmount}, #{status}, #{address}, #{phone}, #{receiver}, #{remark}, #{payTime}, #{payMethod})
+    </insert>
+    <update id="updateStatus">UPDATE orders SET status = #{status} WHERE id = #{id}</update>
+    <update id="updateTrackingNo">UPDATE orders SET tracking_no = #{trackingNo} WHERE id = #{id}</update>
+    <delete id="deleteById">DELETE FROM orders WHERE id = #{id}</delete>
+    <select id="findItemsByOrderId" resultType="com.football.entity.OrderItem">SELECT * FROM order_item WHERE order_id = #{orderId}</select>
+    <insert id="insertItem" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO order_item (order_id, goods_id, goods_name, goods_image, price, quantity, subtotal)
+        VALUES (#{orderId}, #{goodsId}, #{goodsName}, #{goodsImage}, #{price}, #{quantity}, #{subtotal})
+    </insert>
+    <select id="countTotal" resultType="int">SELECT COUNT(*) FROM orders</select>
+    <select id="countByStatus" resultType="java.util.Map">
+        SELECT CASE status WHEN 0 THEN '待付款' WHEN 1 THEN '已付款' WHEN 2 THEN '已发货' WHEN 3 THEN '已完成' WHEN 4 THEN '已取消' END as name, COUNT(*) as value FROM orders GROUP BY status
+    </select>
+    <select id="salesByMonth" resultType="java.util.Map">
+        SELECT DATE_FORMAT(create_time, '%Y-%m') as month, SUM(total_amount) as amount FROM orders WHERE status IN (1,2,3) AND create_time >= DATE_SUB(NOW(), INTERVAL 6 MONTH) GROUP BY DATE_FORMAT(create_time, '%Y-%m') ORDER BY month
+    </select>
+</mapper>

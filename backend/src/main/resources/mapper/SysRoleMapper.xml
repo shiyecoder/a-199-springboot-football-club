@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.football.mapper.SysRoleMapper">
+    <select id="findAll" resultType="com.football.entity.SysRole">SELECT * FROM sys_role WHERE status = 1 ORDER BY id</select>
+    <select id="findList" resultType="com.football.entity.SysRole">
+        SELECT * FROM sys_role
+        <where><if test="roleName != null and roleName != ''">AND role_name LIKE CONCAT('%', #{roleName}, '%')</if></where>
+        ORDER BY id
+    </select>
+    <select id="findById" resultType="com.football.entity.SysRole">SELECT * FROM sys_role WHERE id = #{id}</select>
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sys_role (role_name, role_key, description, status) VALUES (#{roleName}, #{roleKey}, #{description}, #{status})
+    </insert>
+    <update id="update">
+        UPDATE sys_role
+        <set>
+            <if test="roleName != null">role_name = #{roleName},</if>
+            <if test="roleKey != null">role_key = #{roleKey},</if>
+            <if test="description != null">description = #{description},</if>
+            <if test="status != null">status = #{status},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+    <delete id="deleteById">DELETE FROM sys_role WHERE id = #{id}</delete>
+</mapper>

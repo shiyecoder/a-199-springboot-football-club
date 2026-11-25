@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.football.mapper.MemberRechargeMapper">
+    <select id="findList" resultType="com.football.entity.MemberRecharge">
+        SELECT mr.*, u.real_name as user_name FROM member_recharge mr LEFT JOIN sys_user u ON mr.user_id = u.id
+        <where>
+            <if test="userId != null">AND mr.user_id = #{userId}</if>
+        </where>
+        ORDER BY mr.create_time DESC
+    </select>
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO member_recharge (user_id, amount, duration, pay_status) VALUES (#{userId}, #{amount}, #{duration}, #{payStatus})
+    </insert>
+</mapper>

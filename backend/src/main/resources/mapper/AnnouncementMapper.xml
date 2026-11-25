@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.football.mapper.AnnouncementMapper">
+    <select id="findList" resultType="com.football.entity.Announcement">
+        SELECT a.*, u.real_name as author_name FROM announcement a LEFT JOIN sys_user u ON a.author_id = u.id
+        <where>
+            <if test="title != null and title != ''">AND a.title LIKE CONCAT('%', #{title}, '%')</if>
+            <if test="type != null and type != ''">AND a.type = #{type}</if>
+            <if test="status != null">AND a.status = #{status}</if>
+        </where>
+        ORDER BY COALESCE(a.pinned, 0) DESC, a.create_time DESC
+    </select>
+    <select id="findById" resultType="com.football.entity.Announcement">
+        SELECT a.*, u.real_name as author_name FROM announcement a LEFT JOIN sys_user u ON a.author_id = u.id WHERE a.id = #{id}
+    </select>
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO announcement (title, content, type, cover_image, author_id, status, view_count, pinned, target_user_ids) VALUES (#{title}, #{content}, #{type}, #{coverImage}, #{authorId}, #{status}, 0, COALESCE(#{pinned}, 0), #{targetUserIds})
+    </insert>
+    <update id="update">
+        UPDATE announcement
+        <set>
+            <if test="title != null">title = #{title},</if>
+            <if test="content != null">content = #{content},</if>
+            <if test="type != null">type = #{type},</if>
+            <if test="coverImage != null">cover_image = #{coverImage},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="pinned != null">pinned = #{pinned},</if>
+            <if test="targetUserIds != null">target_user_ids = #{targetUserIds},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+    <delete id="deleteById">DELETE FROM announcement WHERE id = #{id}</delete>
+    <update id="incrementViewCount">UPDATE announcement SET view_count = view_count + 1 WHERE id = #{id}</update>
+    <select id="countTotal" resultType="int">SELECT COUNT(*) FROM announcement WHERE status = 2</select>
+    <select id="countByType" resultType="java.util.Map">
+        SELECT CASE type WHEN 'match' THEN '赛事' WHEN 'notice' THEN '通知' WHEN 'news' THEN '新闻' END as name, COUNT(*) as value FROM announcement GROUP BY type
+    </select>
+    <!-- 公告评论 -->
+    <select id="findComments" resultType="com.football.entity.AnnouncementComment">
+        SELECT ac.*, u.real_name as user_name, u.avatar as user_avatar
+        FROM announcement_comment ac LEFT JOIN sys_user u ON ac.user_id = u.id
+        WHERE ac.announcement_id = #{announcementId}
+        ORDER BY ac.create_time ASC
+    </select>
+    <insert id="insertComment" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO announcement_comment (announcement_id, user_id, content) VALUES (#{announcementId}, #{userId}, #{content})
+    </insert>
+    <delete id="deleteComment">DELETE FROM announcement_comment WHERE id = #{id}</delete>
+</mapper>
